@@ -27,7 +27,7 @@
     <form method="post" asp-page-handler="Password">
         <div class="fgrid">
             <div><label>Current password</label><input type="password" name="oldPassword" required /></div>
-            <div><label>New password</label><input type="password" name="newPassword" required minlength="8" pattern="(?=.*\\d)(?=.*[a-z])(?=.*[A-Z]).{8,}" title="At least 8 characters with an upper-case letter, a lower-case letter and a digit" /></div>
+            <div><label>New password</label><input type="password" name="newPassword" required minlength="8" pattern="(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}" title="At least 8 characters with an upper-case letter, a lower-case letter and a digit" /></div>
         </div>
         <p><button class="btn">Change password</button></p>
     </form>
