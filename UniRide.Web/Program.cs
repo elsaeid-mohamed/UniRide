@@ -1,11 +1,18 @@
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.DataProtection.KeyManagement;
 using UniRide;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddSingleton<Db>();
 builder.Services.AddSingleton<LoginGuard>();
+
+// Keep the cookie encryption keys in the database so logins survive new containers.
+builder.Services.AddDataProtection().SetApplicationName("UniRide");
+builder.Services.AddOptions<KeyManagementOptions>()
+    .Configure<Db>((o, db) => o.XmlRepository = new DbKeyRepository(db));
 
 builder.Services.AddRazorPages(o =>
 {
