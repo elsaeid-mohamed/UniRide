@@ -1,0 +1,45 @@
+@page
+@{ ViewData["Title"] = "Home"; }
+
+@if (!User.Identity.IsAuthenticated)
+{
+    <div class="hero hero-split">
+        <div class="hero-text">
+            <h1>Share the ride<br />to campus</h1>
+            <p class="lead">UniRide connects verified university students to share trips, split the cost and get to class together.</p>
+            <p><a class="btn" asp-page="/Account/Register">Create an account</a> <a class="btn ghost" asp-page="/Account/Login">Log in</a></p>
+        </div>
+        <div class="hero-art"><img src="~/images/landing.webp" alt="Four students sharing a ride to campus" width="1300" height="732" /></div>
+    </div>
+    <div class="grid features">
+        <div class="card"><img class="fimg" src="~/images/feature-route.webp" alt="A student checking a route on a map" width="560" height="509" /><h2>Find your route</h2><span class="muted">Search by area, date and time and see who is driving your way.</span></div>
+        <div class="card"><img class="fimg" src="~/images/feature-book.webp" alt="A student booking a seat on her phone" width="560" height="465" /><h2>Book in a tap</h2><span class="muted">Request a seat and see your share of the price before you book.</span></div>
+        <div class="card"><img class="fimg" src="~/images/feature-ride.webp" alt="Students riding together" width="560" height="501" /><h2>Ride together</h2><span class="muted">Verified students, public pickup points and ratings both ways.</span></div>
+    </div>
+}
+else
+{
+    @await Html.PartialAsync("_Banner", User.IsInRole("Passenger") ? "passenger" : User.IsInRole("Driver") ? "driver" : "admin")
+    <h1>Welcome, @User.Identity.Name</h1>
+    <p class="muted">Choose where to go.</p>
+    <div class="grid">
+        @if (User.IsInRole("Passenger"))
+        {
+            <a class="card" asp-page="/Passenger/Search"><h2>Find a ride</h2><span class="muted">Search trips and request a seat.</span></a>
+            <a class="card" asp-page="/Passenger/Bookings"><h2>My bookings</h2><span class="muted">History, payments, ratings.</span></a>
+            <a class="card" asp-page="/Passenger/Favorites"><h2>Favorites</h2><span class="muted">Saved pickup points and routes.</span></a>
+        }
+        @if (User.IsInRole("Driver"))
+        {
+            <a class="card" asp-page="/Driver/Index"><h2>Driver dashboard</h2><span class="muted">Rating and earnings.</span></a>
+            <a class="card" asp-page="/Driver/NewTrip"><h2>Offer a trip</h2><span class="muted">Single or weekly repeated.</span></a>
+            <a class="card" asp-page="/Driver/Requests"><h2>Seat requests</h2><span class="muted">Accept or reject.</span></a>
+        }
+        @if (User.IsInRole("Admin"))
+        {
+            <a class="card" asp-page="/Admin/Index"><h2>Admin dashboard</h2><span class="muted">System summary.</span></a>
+            <a class="card" asp-page="/Admin/Verify"><h2>Verification</h2><span class="muted">Accounts and licenses.</span></a>
+            <a class="card" asp-page="/Admin/Complaints"><h2>Complaints</h2><span class="muted">Review and resolve.</span></a>
+        }
+    </div>
+}

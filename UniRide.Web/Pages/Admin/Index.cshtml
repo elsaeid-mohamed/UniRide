@@ -1,0 +1,25 @@
+@page
+@model UniRide.Pages.Admin.IndexModel
+@{ ViewData["Title"] = "Admin dashboard"; }
+
+@await Html.PartialAsync("_Banner", "admin")
+<h1>Admin dashboard</h1>
+<p class="muted">Welcome back, @User.Identity.Name</p>
+
+<div class="grid">
+    <a class="stat" asp-page="/Admin/Users"><b>@Model.S.Int("TotalUsers")</b><span>Users (@Model.S.Int("VerifiedUsers") verified)</span></a>
+    <div class="stat"><b>@Model.S.Int("ApprovedDrivers")</b><span>Approved drivers</span></div>
+    <div class="stat"><b>@Model.S.Int("Passengers")</b><span>Passengers</span></div>
+    <div class="stat"><b>@Model.S.Int("TotalTrips")</b><span>Trips (@Model.S.Int("CompletedTrips") completed)</span></div>
+    <div class="stat"><b>@Model.S.Int("TotalBookings")</b><span>Bookings</span></div>
+    <div class="stat"><b>@Model.S.Money("TotalMoneyPaid")</b><span>Money paid</span></div>
+    <div class="stat"><b>@Model.S.Show("AverageDriverRating")</b><span>Average driver rating</span></div>
+    <a class="stat" asp-page="/Admin/Complaints"><b>@Model.S.Int("OpenComplaints")</b><span>Open complaints</span></a>
+    <a class="stat" asp-page="/Admin/Verify"><b>@(Model.S.Int("WaitingVerification") + Model.S.Int("WaitingLicenses"))</b><span>Waiting for verification / license approval</span></a>
+</div>
+
+<div class="card">
+    <h2>Trips by status</h2>
+    <partial name="_Table" model="Model.Status" />
+    <p><a class="btn ghost" asp-page="/Admin/Reports">More reports</a> <a class="btn ghost" asp-page="/Admin/Admins">Admins</a></p>
+</div>

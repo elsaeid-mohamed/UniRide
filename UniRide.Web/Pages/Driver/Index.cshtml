@@ -1,0 +1,33 @@
+@page
+@model UniRide.Pages.Driver.IndexModel
+@{ ViewData["Title"] = "Driver dashboard"; }
+
+@await Html.PartialAsync("_Banner", "driver")
+<h1>Driver dashboard</h1>
+<p class="muted">Welcome back, @User.Identity.Name</p>
+
+@if (Model.Lic != null && Model.Lic.Str("LicenseStatus") != "Approved")
+{
+    <div class="flash warn">Your license is <b>@Model.Lic.Str("LicenseStatus")</b>. You can offer trips only after an admin approves a valid license.</div>
+}
+
+@if (Model.Summary != null)
+{
+    <div class="grid">
+        <div class="stat"><b>@Model.Summary.Show("DriverRating")</b><span>Rating (@Model.Summary.Int("RatingsCount") ratings)</span></div>
+        <div class="stat"><b>@Model.Summary.Money("TotalMoney")</b><span>Total earnings</span></div>
+        <div class="stat"><b>@Model.Summary.Int("CompletedTrips")</b><span>Completed trips</span></div>
+        <div class="stat"><b>@Model.Summary.Int("UpcomingTrips")</b><span>Upcoming trips</span></div>
+    </div>
+}
+
+<p style="margin-top:16px">
+    <a class="btn" asp-page="/Driver/NewTrip">Offer a trip</a>
+    <a class="btn ghost" asp-page="/Driver/Requests">Seat requests</a>
+    <a class="btn ghost" asp-page="/Driver/Trips">My trips</a>
+</p>
+
+<div class="card">
+    <h2>Earnings for each month</h2>
+    <partial name="_Table" model="Model.Monthly" />
+</div>

@@ -1,0 +1,24 @@
+@page
+@model UniRide.Pages.Driver.VehiclesModel
+@{ ViewData["Title"] = "My vehicles"; }
+
+<h1>My vehicles</h1>
+<div class="card">
+    <partial name="_Table" model="Model.Vehicles" />
+    <p class="muted">You can offer at most (capacity - 1) seats, because one seat is for you.</p>
+</div>
+
+<div class="card">
+    <h2>Add a vehicle</h2>
+    <form method="post" asp-page-handler="Add">
+        <div class="fgrid">
+            <div><label>Plate number</label><input name="plate" required maxlength="15" /></div>
+            <div><label>Brand</label><input name="brand" required /></div>
+            <div><label>Model</label><input name="model" required /></div>
+            <div><label>Color</label><input name="color" /></div>
+            <div><label>Year</label><input type="number" name="year" min="1980" max="2100" /></div>
+            <div><label>Seat capacity (with driver)</label><input type="number" name="seats" min="2" max="9" value="5" required /></div>
+        </div>
+        <p><button class="btn">Add vehicle</button></p>
+    </form>
+</div>

@@ -1,0 +1,22 @@
+@using System.Text.RegularExpressions
+@model List<Row>
+@if (Model == null || Model.Count == 0)
+{
+    <p class="muted">No data.</p>
+}
+else
+{
+    // never show raw ID columns; split CamelCase headers into words
+    var cols = Model[0].Keys.Where(k => !k.EndsWith("ID")).ToList();
+    <div class="tw">
+    <table class="t">
+        <thead><tr>@foreach (var k in cols) { <th>@Regex.Replace(k, "(?<=[a-z])(?=[A-Z])", " ")</th> }</tr></thead>
+        <tbody>
+        @foreach (var r in Model)
+        {
+            <tr>@foreach (var k in cols) { <td>@r.Show(k)</td> }</tr>
+        }
+        </tbody>
+    </table>
+    </div>
+}

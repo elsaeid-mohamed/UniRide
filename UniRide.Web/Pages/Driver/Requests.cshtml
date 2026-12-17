@@ -1,0 +1,32 @@
+@page
+@model UniRide.Pages.Driver.RequestsModel
+@{ ViewData["Title"] = "Seat requests"; }
+
+<h1>Seat requests</h1>
+<p class="muted">Pending requests on your scheduled trips.</p>
+<div class="card">
+    @if (Model.Requests.Count == 0) { <p class="muted">No pending requests.</p> }
+    else
+    {
+        <div class="tw"><table class="t">
+            <thead><tr><th>Trip</th><th>Passenger</th><th>Rating</th><th>Seats wanted</th><th>Free seats</th><th>Pickup point</th><th>Requested</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var r in Model.Requests)
+            {
+                <tr>
+                    <td>@r.Str("TripDate") @r.Str("DepartureTime")</td>
+                    <td>@r.Str("Passenger")</td>
+                    <td><span class="stars">★ @r.Show("PassengerRating")</span></td>
+                    <td>@r.Int("SeatsRequested")</td>
+                    <td>@r.Int("AvailableSeats")</td>
+                    <td>@r.Str("PickupPoint")</td>
+                    <td>@r.Str("RequestDate")</td>
+                    <td><div class="actions">
+                        <form method="post" asp-page-handler="Accept" class="inline"><input type="hidden" name="bookingId" value="@r.Int("BookingID")" /><button class="btn sm ok">Accept</button></form>
+                        <form method="post" asp-page-handler="Reject" class="inline"><input type="hidden" name="bookingId" value="@r.Int("BookingID")" /><button class="btn sm danger">Reject</button></form>
+                    </div></td>
+                </tr>
+            }
+            </tbody></table></div>
+    }
+</div>

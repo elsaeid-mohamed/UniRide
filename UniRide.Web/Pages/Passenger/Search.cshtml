@@ -1,0 +1,57 @@
+@page
+@model UniRide.Pages.Passenger.SearchModel
+@{ ViewData["Title"] = "Find a ride"; }
+
+<h1>Find a ride</h1>
+<p class="muted">Only upcoming trips with free seats are shown. Every filter is optional.</p>
+
+<div class="card">
+    <form method="get">
+        <div class="filters">
+            <div><label>Area</label>
+                <select name="AreaID"><option value="">Any</option>
+                @foreach (var a in Model.Areas) { <option value="@a.Int("AreaID")" selected="@(Model.AreaID == a.Int("AreaID"))">@a.Str("Name")</option> }
+                </select></div>
+            <div><label>University</label>
+                <select name="UniversityID"><option value="">Any</option>
+                @foreach (var u in Model.Universities) { <option value="@u.Int("UniversityID")" selected="@(Model.UniversityID == u.Int("UniversityID"))">@u.Str("Name")</option> }
+                </select></div>
+            <div><label>Direction</label>
+                <select name="Direction"><option value="">Any</option>
+                    <option selected="@(Model.Direction == "To Campus")">To Campus</option>
+                    <option selected="@(Model.Direction == "From Campus")">From Campus</option>
+                </select></div>
+            <div><label>Date</label><input type="date" name="Date" value="@(Model.Date?.ToString("yyyy-MM-dd"))" /></div>
+            <div><label>Leaves after</label><input type="time" name="FromTime" value="@(Model.FromTime?.ToString("hh\\:mm"))" /></div>
+            <div><label>Seats needed</label><input type="number" name="Seats" min="1" max="6" value="@Model.Seats" /></div>
+            <div><button class="btn">Search</button></div>
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <h2>@Model.Trips.Count trip(s) found</h2>
+    @if (Model.Trips.Count == 0) { <p class="muted">No trips match. Try fewer filters.</p> }
+    else
+    {
+        <div class="tw"><table class="t">
+            <thead><tr><th>Date</th><th>Time</th><th>Direction</th><th>Pickup point</th><th>University</th><th>Driver</th><th>Car</th><th>Seats</th><th>Price / seat</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var t in Model.Trips)
+            {
+                <tr>
+                    <td>@t.Str("TripDate")</td>
+                    <td>@t.Str("DepartureTime")</td>
+                    <td>@t.Str("Direction")</td>
+                    <td>@t.Str("PickupPoint")<br /><span class="muted">@t.Str("Area")</span></td>
+                    <td>@t.Str("University")</td>
+                    <td>@t.Str("DriverName")<br /><span class="stars">★ @t.Show("DriverRating")</span> <span class="muted">(@t.Int("RatingsCount"))</span></td>
+                    <td>@t.Str("Car")</td>
+                    <td>@t.Int("AvailableSeats")</td>
+                    <td>@t.Money("PricePerSeat")</td>
+                    <td><a class="btn sm" asp-page="/Passenger/Trip" asp-route-id="@t.Int("TripID")" asp-route-seats="@Model.Seats">View &amp; book</a></td>
+                </tr>
+            }
+            </tbody></table></div>
+    }
+</div>

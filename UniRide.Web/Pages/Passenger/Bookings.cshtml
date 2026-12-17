@@ -1,0 +1,74 @@
+@page
+@model UniRide.Pages.Passenger.BookingsModel
+@{ ViewData["Title"] = "My bookings"; }
+
+<h1>My bookings</h1>
+@if (Model.Summary != null)
+{
+    <div class="grid">
+        <div class="stat"><b>@Model.Summary.Int("TripsCount")</b><span>Completed trips</span></div>
+        <div class="stat"><b>@Model.Summary.Money("TotalSpent")</b><span>Total spent</span></div>
+        <div class="stat"><b>@Model.Summary.Show("MyRating")</b><span>My rating from drivers</span></div>
+    </div>
+}
+
+<div class="card">
+    @if (Model.Bookings.Count == 0) { <p class="muted">No bookings yet. <a asp-page="/Passenger/Search">Find a ride</a></p> }
+    else
+    {
+        <div class="tw"><table class="t">
+            <thead><tr><th>Trip</th><th>Driver</th><th>Pickup</th><th>Seats</th><th>Cost</th><th>Booking</th><th>Payment</th><th>Actions</th></tr></thead>
+            <tbody>
+            @foreach (var b in Model.Bookings)
+            {
+                var st = b.Str("BookingStatus");
+                <tr>
+                    <td>@b.Str("TripDate") @b.Str("DepartureTime")<br /><span class="muted">@b.Str("Direction")</span><br />
+                        <a asp-page="/Passenger/Trip" asp-route-id="@b.Int("TripID")">details</a></td>
+                    <td>@b.Str("DriverName")</td>
+                    <td>@b.Str("PickupPoint")</td>
+                    <td>@b.Int("SeatsRequested")</td>
+                    <td>@b.Money("Cost")</td>
+                    <td><span class="badge b-@st">@st</span><br /><span class="muted">trip: @b.Str("TripStatus")</span></td>
+                    <td>@if (b.V("PaymentStatus") != null) { <span class="badge b-@b.Str("PaymentStatus")">@b.Str("PaymentStatus")</span><br /><span class="muted">@b.Str("PaymentMethod")</span> } else { <span class="muted">—</span> }</td>
+                    <td>
+                        <div class="actions">
+                        @if ((st == "Pending" || st == "Accepted") && b.Str("TripStatus") == "Scheduled")
+                        {
+                            <form method="post" asp-page-handler="Cancel" class="inline" onsubmit="return confirm('Cancel this booking?')">
+                                <input type="hidden" name="bookingId" value="@b.Int("BookingID")" />
+                                <button class="btn sm danger">Cancel</button></form>
+                        }
+                        @if (st == "Accepted" && b.Str("PaymentStatus") == "Pending")
+                        {
+                            <form method="post" asp-page-handler="Pay" class="inline">
+                                <input type="hidden" name="bookingId" value="@b.Int("BookingID")" />
+                                <select name="method" style="width:auto;padding:4px"><option>Cash</option><option>Card</option><option>Wallet</option></select>
+                                <button class="btn sm ok">Pay</button></form>
+                        }
+                        </div>
+                        @if (st == "Completed" && b.V("MyRatingOfDriver") == null)
+                        {
+                            <details><summary>Rate the driver</summary>
+                                <form method="post" asp-page-handler="Rate">
+                                    <input type="hidden" name="bookingId" value="@b.Int("BookingID")" />
+                                    <label>Score (1-5)</label><input type="number" name="score" min="1" max="5" value="5" required />
+                                    <label>Comment</label><input name="comment" maxlength="500" />
+                                    <p><button class="btn sm">Send rating</button></p>
+                                </form></details>
+                        }
+                        @if (b.V("MyRatingOfDriver") != null) { <div class="muted">You rated: <span class="stars">@b.Str("MyRatingOfDriver")★</span></div> }
+                        <details><summary>Report the driver</summary>
+                            <form method="post" asp-page-handler="Report">
+                                <input type="hidden" name="bookingId" value="@b.Int("BookingID")" />
+                                <label>Type</label>
+                                <select name="type">@foreach (var ty in UniRide.Pages.Passenger.BookingsModel.Types) { <option>@ty</option> }</select>
+                                <label>What happened?</label><textarea name="description" rows="3" maxlength="1000" required></textarea>
+                                <p><button class="btn sm danger">Send complaint</button></p>
+                            </form></details>
+                    </td>
+                </tr>
+            }
+            </tbody></table></div>
+    }
+</div>

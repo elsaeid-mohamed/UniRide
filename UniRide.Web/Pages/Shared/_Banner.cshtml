@@ -1,0 +1,6 @@
+@model string
+@{
+    var file = Model == "driver" ? "banner-driver.webp" : Model == "admin" ? "banner-admin.webp" : "banner-passenger.webp";
+    var alt = Model == "driver" ? "Driver dashboard banner" : Model == "admin" ? "Admin dashboard banner" : "Passenger welcome banner";
+}
+<div class="banner"><img src="@Url.Content("~/images/" + file)" alt="@alt" width="1400" height="224" /></div>

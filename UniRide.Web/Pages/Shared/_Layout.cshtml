@@ -1,0 +1,107 @@
+@{
+    // the current page (for the active menu item)
+    var cur = (ViewContext.RouteData.Values["page"] as string) ?? "";
+    string On(params string[] pages) => pages.Contains(cur) ? "active" : null;
+    var auth = User.Identity.IsAuthenticated;
+    var who = User.Identity.Name ?? "";
+    var initial = who.Length > 0 ? who.Substring(0, 1).ToUpper() : "U";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - UniRide</title>
+    <link rel="icon" href="~/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="~/images/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="~/images/favicon-16.png" />
+    <link rel="apple-touch-icon" href="~/images/apple-touch-icon.png" />
+    <meta name="theme-color" content="#581C4C" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="@(auth ? "app" : "guest")">
+@if (auth)
+{
+    <input type="checkbox" id="navtoggle" class="navtoggle" aria-label="Open menu" />
+    <div class="shell">
+        <aside class="side">
+            <a class="brand" href="/"><img src="~/images/brand-icon.png" alt="" width="34" height="34" />Uni<span>Ride</span></a>
+            <nav class="menu">
+                @if (User.IsInRole("Passenger"))
+                {
+                    <h6>Passenger</h6>
+                    <a asp-page="/Passenger/Search" class="@On("/Passenger/Search", "/Passenger/Trip")">Find a ride</a>
+                    <a asp-page="/Passenger/Bookings" class="@On("/Passenger/Bookings")">My bookings</a>
+                    <a asp-page="/Passenger/Favorites" class="@On("/Passenger/Favorites")">Favorites</a>
+                }
+                @if (User.IsInRole("Driver"))
+                {
+                    <h6>Driver</h6>
+                    <a asp-page="/Driver/Index" class="@On("/Driver/Index")">Dashboard</a>
+                    <a asp-page="/Driver/NewTrip" class="@On("/Driver/NewTrip")">Offer a trip</a>
+                    <a asp-page="/Driver/Trips" class="@On("/Driver/Trips", "/Driver/TripPassengers")">My trips</a>
+                    <a asp-page="/Driver/Requests" class="@On("/Driver/Requests")">Seat requests</a>
+                    <a asp-page="/Driver/Vehicles" class="@On("/Driver/Vehicles")">Vehicles</a>
+                }
+                @if (User.IsInRole("Admin"))
+                {
+                    <h6>Admin</h6>
+                    <a asp-page="/Admin/Index" class="@On("/Admin/Index")">Dashboard</a>
+                    <a asp-page="/Admin/Verify" class="@On("/Admin/Verify")">Verification</a>
+                    <a asp-page="/Admin/Complaints" class="@On("/Admin/Complaints")">Complaints</a>
+                    <a asp-page="/Admin/Users" class="@On("/Admin/Users")">Users</a>
+                    <a asp-page="/Admin/Admins" class="@On("/Admin/Admins")">Admins</a>
+                    <a asp-page="/Admin/Places" class="@On("/Admin/Places")">Areas &amp; points</a>
+                    <a asp-page="/Admin/Reports" class="@On("/Admin/Reports")">Reports</a>
+                }
+            </nav>
+            <div class="side-foot">
+                <a asp-page="/Profile" class="me">
+                    <span class="avatar">@initial</span>
+                    <span><b>@who</b><small>Profile &amp; settings</small></span>
+                </a>
+                <form method="post" asp-page="/Account/Logout" class="inline" style="display:block"><button class="link">Log out</button></form>
+            </div>
+        </aside>
+        <label for="navtoggle" class="scrim"></label>
+        <div class="content">
+            <header class="mbar">
+                <a class="brand" href="/"><img src="~/images/brand-icon.png" alt="" width="34" height="34" />Uni<span>Ride</span></a>
+                <label for="navtoggle" class="icon-btn" aria-label="Menu">&#9776;</label>
+            </header>
+            <main>
+                <div class="wrap">
+                    @if (TempData["Msg"] is string okMsg) { <div class="flash ok">@okMsg</div> }
+                    @if (TempData["Err"] is string errMsg) { <div class="flash err">@errMsg</div> }
+                    @RenderBody()
+                </div>
+            </main>
+            <footer class="foot"><div class="wrap">UniRide &middot; University carpooling &middot; CSAI 202</div></footer>
+        </div>
+    </div>
+}
+else
+{
+    <header class="top">
+        <div class="wrap bar">
+            <a class="brand" href="/"><img src="~/images/brand-icon.png" alt="" width="34" height="34" />Uni<span>Ride</span></a>
+            <nav>
+                <a asp-page="/Account/Login" class="btn sm ghost">Log in</a>
+                <a asp-page="/Account/Register" class="btn sm">Sign up</a>
+            </nav>
+        </div>
+    </header>
+    <main>
+        <div class="wrap">
+            @if (TempData["Msg"] is string okMsg2) { <div class="flash ok">@okMsg2</div> }
+            @if (TempData["Err"] is string errMsg2) { <div class="flash err">@errMsg2</div> }
+            @RenderBody()
+        </div>
+    </main>
+    <footer class="foot"><div class="wrap">UniRide &middot; University carpooling &middot; CSAI 202</div></footer>
+}
+</body>
+</html>

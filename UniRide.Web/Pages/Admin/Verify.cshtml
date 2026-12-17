@@ -1,0 +1,45 @@
+@page
+@model UniRide.Pages.Admin.VerifyModel
+@{ ViewData["Title"] = "Verification"; }
+
+<h1>Verification</h1>
+
+<div class="card">
+    <h2>Student accounts waiting for verification (@Model.Users.Count)</h2>
+    @if (Model.Users.Count == 0) { <p class="muted">Nothing to verify.</p> }
+    else
+    {
+        <div class="tw"><table class="t">
+            <thead><tr><th>Name</th><th>Email</th><th>Student ID</th><th>University</th><th>Joined</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var u in Model.Users)
+            {
+                <tr><td>@u.Str("FullName")</td><td>@u.Str("Email")</td><td>@u.Str("StudentID")</td><td>@u.Str("University")</td><td>@u.Str("JoinDate")</td>
+                    <td><form method="post" asp-page-handler="Verify" class="inline"><input type="hidden" name="userId" value="@u.Int("UserID")" /><button class="btn sm ok">Verify</button></form></td></tr>
+            }
+            </tbody></table></div>
+    }
+</div>
+
+<div class="card">
+    <h2>Driving licenses waiting for approval (@Model.Licenses.Count)</h2>
+    @if (Model.Licenses.Count == 0) { <p class="muted">Nothing to approve.</p> }
+    else
+    {
+        <div class="tw"><table class="t">
+            <thead><tr><th>Driver</th><th>License no.</th><th>Ends</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var d in Model.Licenses)
+            {
+                <tr><td>@d.Str("DriverName")</td><td>@d.Str("LicenseNo")</td><td>@d.Str("LicenseEndDate")</td>
+                    <td><form method="post" asp-page-handler="Approve" class="inline"><input type="hidden" name="driverId" value="@d.Int("DriverID")" /><button class="btn sm ok">Approve</button></form></td></tr>
+            }
+            </tbody></table></div>
+    }
+</div>
+
+<div class="card">
+    <h2>Approved licenses that end in the next 90 days</h2>
+    <partial name="_Table" model="Model.Expiring" />
+    <form method="post" asp-page-handler="Expire"><p><button class="btn sm ghost">Mark ended licenses as Expired</button></p></form>
+</div>

@@ -1,0 +1,58 @@
+@page
+@model UniRide.Pages.ProfileModel
+@{ ViewData["Title"] = "My profile"; }
+
+<h1>My profile</h1>
+<div class="card">
+    <div class="grid">
+        <div><span class="muted">Name</span><br /><b>@Model.Me.Str("FullName")</b></div>
+        <div><span class="muted">Email</span><br />@Model.Me.Str("Email")</div>
+        <div><span class="muted">University</span><br />@Model.Me.Str("University")</div>
+        <div><span class="muted">Student ID</span><br />@Model.Me.Str("StudentID")</div>
+        <div><span class="muted">Phone</span><br />@Model.Me.Show("Phone")</div>
+        <div><span class="muted">Joined</span><br />@Model.Me.Str("JoinDate")</div>
+        <div><span class="muted">Account</span><br /><span class="badge b-@Model.Me.Str("AccountState")">@Model.Me.Str("AccountState")</span></div>
+        <div><span class="muted">Verification</span><br />
+            @if (Model.Me.Bool("Verified")) { <span class="badge b-Approved">Verified</span> } else { <span class="badge b-Pending">Waiting for an admin</span> }</div>
+    </div>
+    @if (Model.Lic != null)
+    {
+        <p class="muted" style="margin-top:14px">Driving license @Model.Lic.Str("LicenseNo") — ends @Model.Lic.Str("LicenseEndDate") —
+            <span class="badge b-@Model.Lic.Str("LicenseStatus")">@Model.Lic.Str("LicenseStatus")</span></p>
+    }
+</div>
+
+<div class="card">
+    <h2>Change password</h2>
+    <form method="post" asp-page-handler="Password">
+        <div class="fgrid">
+            <div><label>Current password</label><input type="password" name="oldPassword" required /></div>
+            <div><label>New password</label><input type="password" name="newPassword" required minlength="8" pattern="(?=.*\\d)(?=.*[a-z])(?=.*[A-Z]).{8,}" title="At least 8 characters with an upper-case letter, a lower-case letter and a digit" /></div>
+        </div>
+        <p><button class="btn">Change password</button></p>
+    </form>
+</div>
+
+@if (!Model.Me.Bool("IsPassenger"))
+{
+    <div class="card">
+        <h2>Become a passenger</h2>
+        <form method="post" asp-page-handler="BecomePassenger">
+            <label>Emergency phone</label><input name="emergencyPhone" />
+            <p><button class="btn">Add passenger role</button></p>
+        </form>
+    </div>
+}
+@if (!Model.Me.Bool("IsDriver"))
+{
+    <div class="card">
+        <h2>Become a driver</h2>
+        <form method="post" asp-page-handler="BecomeDriver">
+            <div class="fgrid">
+                <div><label>License number</label><input name="licenseNo" required /></div>
+                <div><label>License end date</label><input type="date" name="licenseEnd" required /></div>
+            </div>
+            <p><button class="btn">Add driver role</button></p>
+        </form>
+    </div>
+}

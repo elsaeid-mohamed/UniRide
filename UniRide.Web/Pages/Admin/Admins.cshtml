@@ -1,0 +1,34 @@
+@page
+@model UniRide.Pages.Admin.AdminsModel
+@{ ViewData["Title"] = "Admins"; }
+
+<h1>Admins</h1>
+<div class="card"><partial name="_Table" model="Model.Admins" /></div>
+
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(340px,1fr))">
+    <div class="card" style="margin:0">
+        <h2>Make an existing user an admin</h2>
+        <form method="post" asp-page-handler="Promote">
+            <label>User email</label><input type="email" name="email" required />
+            <label>Admin role</label><input name="role" value="Support Admin" />
+            <p><button class="btn">Make admin</button></p>
+        </form>
+    </div>
+    <div class="card" style="margin:0">
+        <h2>Create a new admin account</h2>
+        <form method="post" asp-page-handler="Create">
+            <div class="fgrid">
+                <div><label>First name</label><input name="firstName" required /></div>
+                <div><label>Last name</label><input name="lastName" required /></div>
+                <div><label>Email</label><input type="email" name="email" required /></div>
+                <div><label>Password</label><input type="password" name="password" required minlength="8" pattern="(?=.*\\d)(?=.*[a-z])(?=.*[A-Z]).{8,}" title="At least 8 characters with an upper-case letter, a lower-case letter and a digit" /></div>
+                <div><label>Student ID</label><input name="studentId" required /></div>
+                <div><label>University</label><select name="universityId">@foreach (var u in Model.Universities) { <option value="@u.Int("UniversityID")">@u.Str("Name")</option> }</select></div>
+                <div><label>Phone</label><input name="phone" /></div>
+                <div><label>Gender</label><select name="gender"><option value="">-</option><option>Male</option><option>Female</option></select></div>
+                <div><label>Admin role</label><input name="role" value="Support Admin" required /></div>
+            </div>
+            <p><button class="btn">Create admin</button></p>
+        </form>
+    </div>
+</div>

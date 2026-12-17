@@ -1,0 +1,49 @@
+@page
+@model UniRide.Pages.Admin.ComplaintsModel
+@{ ViewData["Title"] = "Complaints"; }
+
+<h1>Complaints</h1>
+<form method="get" class="card" style="display:flex;gap:10px;align-items:end;flex-wrap:wrap">
+    <div><label>Status</label>
+        <select name="Status" style="min-width:180px">
+            <option value="">All</option>
+            @foreach (var s in new[] { "Open", "Under Review", "Resolved", "Rejected" }) { <option selected="@(Model.Status == s)">@s</option> }
+        </select></div>
+    <button class="btn">Filter</button>
+</form>
+
+@foreach (var c in Model.Items)
+{
+    var st = c.Str("Status");
+    <div class="card">
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
+            <h2>@c.Str("Type")</h2>
+            <span class="badge b-@st.Replace(" ", "")">@st</span>
+        </div>
+        <p class="muted">By <b>@c.Str("Reporter")</b> against <b>@c.Show("ReportedUser")</b> · @c.Str("SubmissionDate")
+            @if (c.V("TripInfo") != null) { <text><br />Trip: @c.Str("TripInfo")</text> }
+            @if (c.V("BookingInfo") != null) { <text><br />Booking: @c.Str("BookingInfo")</text> }</p>
+        <p>@c.Str("Description")</p>
+        @if (st == "Resolved" || st == "Rejected")
+        {
+            <p class="muted">Closed by @c.Str("ResolvedBy") on @c.Str("ResolutionDate"): @c.Show("ResolutionNote")</p>
+        }
+        else
+        {
+            <div class="actions">
+                @if (st == "Open")
+                {
+                    <form method="post" asp-page-handler="Review" class="inline"><input type="hidden" name="complaintId" value="@c.Int("ComplaintID")" /><input type="hidden" name="Status" value="@Model.Status" /><button class="btn sm ghost">Start review</button></form>
+                }
+                <details><summary>Close this complaint</summary>
+                    <form method="post" asp-page-handler="Close">
+                        <input type="hidden" name="complaintId" value="@c.Int("ComplaintID")" /><input type="hidden" name="Status" value="@Model.Status" />
+                        <label>Result</label><select name="result"><option>Resolved</option><option>Rejected</option></select>
+                        <label>Note</label><input name="note" maxlength="500" />
+                        <p><button class="btn sm">Save</button></p>
+                    </form></details>
+            </div>
+        }
+    </div>
+}
+@if (Model.Items.Count == 0) { <p class="muted">No complaints.</p> }

@@ -1,0 +1,50 @@
+@page
+@model UniRide.Pages.Driver.NewTripModel
+@{ ViewData["Title"] = "Offer a trip"; }
+
+<h1>Offer a trip</h1>
+@if (Model.Lic != null && Model.Lic.Str("LicenseStatus") != "Approved")
+{
+    <div class="flash warn">Your license is <b>@Model.Lic.Str("LicenseStatus")</b>. The database will refuse new trips until an admin approves a valid license.</div>
+}
+@if (Model.Error != null) { <div class="flash err">@Model.Error</div> }
+
+<div class="card">
+    @if (Model.Vehicles.Count == 0)
+    {
+        <p>You need a vehicle first. <a asp-page="/Driver/Vehicles">Add a vehicle</a></p>
+    }
+    else
+    {
+        <form method="post">
+            <div class="fgrid">
+                <div><label>Direction</label>
+                    <select name="Direction"><option selected="@(Model.Direction == "To Campus")">To Campus</option><option selected="@(Model.Direction == "From Campus")">From Campus</option></select></div>
+                <div><label>University</label>
+                    <select name="UniversityID">@foreach (var u in Model.Universities) { <option value="@u.Int("UniversityID")" selected="@(Model.UniversityID == u.Int("UniversityID"))">@u.Str("Name")</option> }</select></div>
+                <div><label>Off-campus pickup point</label>
+                    <select name="PointID">@foreach (var p in Model.Points) { <option value="@p.Int("PointID")" selected="@(Model.PointID == p.Int("PointID"))">@p.Str("Label")</option> }</select></div>
+                <div><label>Vehicle</label>
+                    <select name="VehicleID">@foreach (var v in Model.Vehicles) { <option value="@v.Int("VehicleID")" selected="@(Model.VehicleID == v.Int("VehicleID"))">@v.Str("Brand") @v.Str("Model") — max @v.Int("MaxSeatsToOffer") seats</option> }</select></div>
+                <div><label>Date</label><input type="date" name="TripDate" value="@(Model.TripDate?.ToString("yyyy-MM-dd"))" required /></div>
+                <div><label>Departure time</label><input type="time" name="DepartureTime" value="@(Model.DepartureTime?.ToString("hh\\:mm"))" required /></div>
+                <div><label>Seats to offer</label><input type="number" name="TotalSeats" min="1" max="8" value="@(Model.TotalSeats == 0 ? 3 : Model.TotalSeats)" required /></div>
+                <div><label>Price per seat (EGP)</label><input type="number" name="PricePerSeat" min="0" step="0.01" value="@(Model.PricePerSeat == 0 ? 30 : Model.PricePerSeat)" required /></div>
+            </div>
+            <label>Notes (optional)</label><input name="Notes" maxlength="255" value="@Model.Notes" />
+
+            <h2 style="margin-top:18px"><label style="display:inline-flex;gap:8px;align-items:center;font-size:1.05rem;color:var(--ink)">
+                <input type="checkbox" name="Repeat" value="true" checked="@Model.Repeat" onchange="document.getElementById('rep').style.display=this.checked?'block':'none'" /> Repeat every week</label></h2>
+            <div id="rep" style="display:@(Model.Repeat ? "block" : "none")">
+                <div class="fgrid"><div><label>Repeat until</label><input type="date" name="EndDate" value="@(Model.EndDate?.ToString("yyyy-MM-dd"))" /></div></div>
+                <div class="checks">
+                    @foreach (var d in UniRide.Pages.Driver.NewTripModel.AllDays)
+                    {
+                        <label><input type="checkbox" name="Days" value="@d" checked="@(Model.Days != null && Model.Days.Contains(d))" /> @d</label>
+                    }
+                </div>
+            </div>
+            <p><button class="btn">Create trip</button></p>
+        </form>
+    }
+</div>

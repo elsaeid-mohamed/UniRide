@@ -1,0 +1,49 @@
+@page
+@model UniRide.Pages.Account.RegisterModel
+@{ ViewData["Title"] = "Sign up"; }
+
+<div class="auth wide">
+<div class="card auth-card">
+    <img class="auth-logo" src="~/images/logo.png" alt="UniRide" width="140" height="104" />
+    <h1>Create your account</h1>
+    <p class="muted">Use your university email. An admin verifies every account.</p>
+    @if (Model.Error != null) { <div class="flash err">@Model.Error</div> }
+    <form method="post">
+        <div class="fgrid">
+            <div><label>First name</label><input name="FirstName" value="@Model.FirstName" required /></div>
+            <div><label>Last name</label><input name="LastName" value="@Model.LastName" required /></div>
+            <div><label>University</label>
+                <select name="UniversityID" required>
+                    <option value="">Choose...</option>
+                    @foreach (var u in Model.Universities)
+                    {
+                        <option value="@u.Int("UniversityID")" selected="@(Model.UniversityID == u.Int("UniversityID"))">@u.Str("Name")</option>
+                    }
+                </select></div>
+            <div><label>University email</label><input type="email" name="Email" value="@Model.Email" required /></div>
+            <div><label>Student ID</label><input name="StudentID" value="@Model.StudentID" required /></div>
+            <div><label>Password (8+ chars, upper, lower, digit)</label><input type="password" name="Password" required minlength="8" pattern="(?=.*\\d)(?=.*[a-z])(?=.*[A-Z]).{8,}" title="At least 8 characters with an upper-case letter, a lower-case letter and a digit" /></div>
+            <div><label>Phone</label><input name="Phone" value="@Model.Phone" /></div>
+            <div><label>Gender</label>
+                <select name="Gender">
+                    <option value="">-</option>
+                    <option selected="@(Model.Gender == "Male")">Male</option>
+                    <option selected="@(Model.Gender == "Female")">Female</option>
+                </select></div>
+        </div>
+
+        <h2 style="margin-top:18px">I want to use UniRide as</h2>
+        <div class="checks">
+            <label><input type="checkbox" name="AsPassenger" value="true" checked="@Model.AsPassenger" /> Passenger</label>
+            <label><input type="checkbox" name="AsDriver" value="true" checked="@Model.AsDriver" /> Driver</label>
+        </div>
+        <div class="fgrid">
+            <div><label>Emergency phone (passenger)</label><input name="EmergencyPhone" value="@Model.EmergencyPhone" /></div>
+            <div><label>Driving license no. (driver)</label><input name="LicenseNo" value="@Model.LicenseNo" /></div>
+            <div><label>License end date (driver)</label><input type="date" name="LicenseEndDate" value="@(Model.LicenseEndDate?.ToString("yyyy-MM-dd"))" /></div>
+        </div>
+        <p><button class="btn">Sign up</button></p>
+    </form>
+</div>
+    <div class="auth-art"><img src="~/images/login.webp" alt="A student booking a ride on a laptop" width="1000" height="667" /></div>
+</div>

@@ -1,0 +1,40 @@
+@page
+@model UniRide.Pages.Admin.UsersModel
+@{ ViewData["Title"] = "Users"; }
+
+<h1>Users</h1>
+<form method="get" class="card" style="display:flex;gap:10px;align-items:end;flex-wrap:wrap">
+    <div style="flex:1;min-width:220px"><label>Search by name, email or student ID</label><input name="Search" value="@Model.Search" /></div>
+    <button class="btn">Search</button>
+</form>
+
+<div class="card">
+    <div class="tw"><table class="t">
+        <thead><tr><th>Name</th><th>Email</th><th>Student ID</th><th>University</th><th>Roles</th><th>Verified</th><th>Account</th><th>Change</th></tr></thead>
+        <tbody>
+        @foreach (var u in Model.Items)
+        {
+            <tr>
+                <td>@u.Str("FullName")</td><td>@u.Str("Email")</td><td>@u.Str("StudentID")</td><td>@u.Str("University")</td>
+                <td>@(u.Bool("IsAdmin") ? "Admin " : "")@(u.Bool("IsDriver") ? "Driver " : "")@(u.Bool("IsPassenger") ? "Passenger" : "")</td>
+                <td>@(u.Bool("Verified") ? "Yes" : "No")</td>
+                <td><span class="badge b-@u.Str("AccountState")">@u.Str("AccountState")</span></td>
+                <td>
+                    @if (!u.Bool("IsAdmin"))
+                    {
+                        <form method="post" asp-page-handler="State" class="inline">
+                            <input type="hidden" name="userId" value="@u.Int("UserID")" /><input type="hidden" name="Search" value="@Model.Search" />
+                            <select name="state" style="width:auto;padding:4px">
+                                <option selected="@(u.Str("AccountState") == "Active")">Active</option>
+                                <option selected="@(u.Str("AccountState") == "Suspended")">Suspended</option>
+                                <option selected="@(u.Str("AccountState") == "Banned")">Banned</option>
+                            </select>
+                            <button class="btn sm">Save</button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+        </tbody></table></div>
+    @if (Model.Items.Count == 0) { <p class="muted">No users found.</p> }
+</div>

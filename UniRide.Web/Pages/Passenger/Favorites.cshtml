@@ -1,0 +1,63 @@
+@page
+@model UniRide.Pages.Passenger.FavoritesModel
+@{ ViewData["Title"] = "Favorites"; }
+
+<h1>Favorites</h1>
+
+<div class="card">
+    <h2>Trips on my favorite routes</h2>
+    @if (Model.Matches.Count == 0) { <p class="muted">No upcoming trips match your saved routes.</p> }
+    else
+    {
+        <div class="tw"><table class="t">
+            <thead><tr><th>Date</th><th>Time</th><th>Direction</th><th>Pickup point</th><th>University</th><th>Seats</th><th>Price</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var t in Model.Matches)
+            {
+                <tr><td>@t.Str("TripDate")</td><td>@t.Str("DepartureTime")</td><td>@t.Str("Direction")</td><td>@t.Str("PickupPoint")</td>
+                    <td>@t.Str("University")</td><td>@t.Int("AvailableSeats")</td><td>@t.Money("PricePerSeat")</td>
+                    <td><a class="btn sm" asp-page="/Passenger/Trip" asp-route-id="@t.Int("TripID")">View</a></td></tr>
+            }
+            </tbody></table></div>
+    }
+</div>
+
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(340px,1fr))">
+    <div class="card" style="margin:0">
+        <h2>Saved pickup points</h2>
+        @foreach (var p in Model.Points)
+        {
+            <form method="post" asp-page-handler="RemovePoint" class="inline">
+                <input type="hidden" name="pointId" value="@p.Int("PointID")" />
+                <p><b>@p.Str("PickupPoint")</b> <span class="muted">@p.Str("Area") · saved @p.Str("SavedDate")</span>
+                   <button class="btn sm ghost">Remove</button></p></form>
+        }
+        @if (Model.Points.Count == 0) { <p class="muted">None yet.</p> }
+        <form method="post" asp-page-handler="SavePoint">
+            <label>Add a pickup point</label>
+            <select name="pointId">@foreach (var p in Model.AllPoints) { <option value="@p.Int("PointID")">@p.Str("Label")</option> }</select>
+            <p><button class="btn sm">Save point</button></p>
+        </form>
+    </div>
+
+    <div class="card" style="margin:0">
+        <h2>Saved routes</h2>
+        @foreach (var r in Model.Routes)
+        {
+            <form method="post" asp-page-handler="RemoveRoute" class="inline">
+                <input type="hidden" name="routeId" value="@r.Int("SavedRouteID")" />
+                <p><b>@r.Str("PickupPoint")</b> <span class="muted">@r.Str("Direction") · @r.Str("University")</span>
+                   <button class="btn sm ghost">Remove</button></p></form>
+        }
+        @if (Model.Routes.Count == 0) { <p class="muted">None yet.</p> }
+        <form method="post" asp-page-handler="SaveRoute">
+            <label>Pickup point</label>
+            <select name="pointId">@foreach (var p in Model.AllPoints) { <option value="@p.Int("PointID")">@p.Str("Label")</option> }</select>
+            <label>University</label>
+            <select name="universityId">@foreach (var u in Model.Universities) { <option value="@u.Int("UniversityID")">@u.Str("Name")</option> }</select>
+            <label>Direction</label>
+            <select name="direction"><option>To Campus</option><option>From Campus</option></select>
+            <p><button class="btn sm">Save route</button></p>
+        </form>
+    </div>
+</div>

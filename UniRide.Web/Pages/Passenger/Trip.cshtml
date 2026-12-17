@@ -1,0 +1,75 @@
+@page
+@model UniRide.Pages.Passenger.TripModel
+@{ ViewData["Title"] = "Trip details"; }
+
+<p><a asp-page="/Passenger/Search">&larr; Back to search</a></p>
+<h1>@Model.Trip.Str("Direction") — @Model.Trip.Str("TripDate") at @Model.Trip.Str("DepartureTime")</h1>
+
+<div class="grid">
+    <div class="card" style="margin:0">
+        <h2>Trip</h2>
+        <p><span class="muted">Pickup point</span><br /><b>@Model.Trip.Str("PickupPoint")</b><br />@Model.Trip.Show("PickupDescription")</p>
+        @if (Model.Trip.V("Latitude") != null)
+        {
+            <p class="muted">Location: @Model.Trip.Str("Latitude"), @Model.Trip.Str("Longitude")</p>
+        }
+        <p><span class="muted">University</span><br />@Model.Trip.Str("University")</p>
+        <p><span class="muted">Notes</span><br />@Model.Trip.Show("Notes")</p>
+        <p><span class="muted">Status</span><br /><span class="badge b-@Model.Trip.Str("Status").Replace(" ", "")">@Model.Trip.Str("Status")</span></p>
+    </div>
+    <div class="card" style="margin:0">
+        <h2>Driver and car</h2>
+        <p><b>@Model.Trip.Str("DriverName")</b><br /><span class="stars">★ @Model.Trip.Show("DriverRating")</span> <span class="muted">(@Model.Trip.Int("RatingsCount") ratings)</span></p>
+        <p><span class="muted">Car</span><br />@Model.Trip.Str("Car")</p>
+        <p><span class="muted">Free seats</span><br />@Model.Trip.Int("AvailableSeats") of @Model.Trip.Int("TotalSeats")</p>
+        <p><span class="muted">Price per seat</span><br /><b>@Model.Trip.Money("PricePerSeat")</b></p>
+    </div>
+</div>
+
+<div class="card">
+    <h2>Request a seat</h2>
+    @if (Model.Trip.Str("Status") != "Scheduled" || Model.Trip.Int("AvailableSeats") < 1)
+    {
+        <p class="muted">This trip is not open for new requests.</p>
+    }
+    else if (Model.Trip.Int("DriverID") == User.Id())
+    {
+        <p class="muted">This is your own trip.</p>
+    }
+    else
+    {
+        <form method="post" asp-page-handler="Book">
+            <input type="hidden" name="Id" value="@Model.Id" />
+            <div class="fgrid">
+                <div><label>Seats</label>
+                    <input type="number" id="seats" name="Seats" min="1" max="@Model.Trip.Int("AvailableSeats")" value="@Model.Seats" required /></div>
+                <div><label>Your pickup / drop-off point</label>
+                    <select name="PointID">
+                        @foreach (var p in Model.Points)
+                        {
+                            <option value="@p.Int("PointID")" selected="@(Model.PointID == p.Int("PointID"))">@p.Str("Label")</option>
+                        }
+                    </select></div>
+            </div>
+            <p>Your share of the cost: <b id="cost">@Model.Trip.Money("MyCost")</b>
+               <span class="muted">(@Model.Trip.Money("PricePerSeat") x seats, paid after the driver accepts)</span></p>
+            <button class="btn">Request seat</button>
+        </form>
+        <script>
+            (function () {
+                var price = @Model.Trip.Dec("PricePerSeat");
+                var s = document.getElementById('seats'), c = document.getElementById('cost');
+                s.addEventListener('input', function () { c.textContent = (price * (parseInt(s.value) || 0)).toFixed(2) + ' EGP'; });
+            })();
+        </script>
+    }
+</div>
+
+<div class="card">
+    <h2>Latest reviews of this driver</h2>
+    @if (Model.Reviews.Count == 0) { <p class="muted">No reviews yet.</p> }
+    @foreach (var r in Model.Reviews)
+    {
+        <p><span class="stars">@(new string('★', r.Int("Score")))</span> <span class="muted">@r.Str("RatingDate")</span><br />@r.Show("Comment")</p>
+    }
+</div>
